@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>ピッキング照合</title>
+<script src="https://unpkg.com/html5-qrcode"></script>
+<style>
+body { font-family: sans-serif; text-align:center; }
+#reader { width:300px; margin:auto; }
+#status { font-size:24px; margin-top:20px; }
+.ok { color:green; }
+.ng { color:red; }
+</style>
+</head>
+<body>
+
+<h2>ピッキング照合</h2>
+<div id="reader"></div>
+<div id="status">チケットをスキャンしてください</div>
+
+<script>
+let ticket = null;
+let lock = false;
+
+function vibrateOK() {
+  navigator.vibrate(200);
+}
+
+function onScanSuccess(text) {
+  if(lock) return;
+  lock = true;
+  setTimeout(()=>lock=false,1500);
+
+  if(!/^\d{8}$/.test(text)){
+    document.getElementById("status").innerText="8桁ちゃうで";
+    return;
+  }
+
+  if(!ticket){
+    ticket = text;
+    document.getElementById("status").innerText="物品をスキャン\n["+ticket+"]";
+  }else{
+    if(ticket===text){
+      document.getElementById("status").innerText="✔ OK";
+      document.getElementById("status").className="ok";
+      vibrateOK();
+    }else{
+      document.getElementById("status").innerText="✖ NG";
+      document.getElementById("status").className="ng";
+      navigator.vibrate([100,100,100]);
+    }
+    ticket=null;
+    setTimeout(()=>{
+      document.getElementById("status").innerText="チケットをスキャンしてください";
+      document.getElementById("status").className="";
+    },2000);
+  }
+}
+
+new Html5QrcodeScanner("reader",{fps:10,qrbox:250})
+.render(onScanSuccess);
+</script>
+
+</body>
+</html>
